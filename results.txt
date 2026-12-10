@@ -1,0 +1,69 @@
+LOST & FOUND DETECTIVE — MATCHING EVALUATION REPORT
+============================================================
+
+Case 1 [TRUE_MATCH] — PASS (Fallback Keyword Matcher)
+  Lost Item : Black North Face Backpack (Black, The North Face)
+  Top Match : #101 Black North Face Borealis Backpack — 100/100 (Strong Lead)
+  Check     : Expected Found #101 as Strong Lead (75+)
+  Reasoning : Strong overlap on backpack attributes and descriptive clues.
+  For       : Matching category: Backpack, Color aligns (black), Brand matches (North Face), Shared descriptive clues: backpack, face, laptop, north, nylon
+  Against   : No major contradictions found; verify unique details
+
+Case 2 [TRUE_MATCH] — PASS (Fallback Keyword Matcher)
+  Lost Item : Brown Fossil Leather Wallet (Brown, Fossil)
+  Top Match : #102 Brown Fossil Leather Bifold Wallet — 100/100 (Strong Lead)
+  Check     : Expected Found #102 as Strong Lead (75+)
+  Reasoning : Strong overlap on wallet attributes and descriptive clues.
+  For       : Matching category: Wallet, Color aligns (brown), Brand matches (Fossil), Shared descriptive clues: bifold, chestnut, contrast, fossil, leather
+  Against   : No major contradictions found; verify unique details
+
+Case 3 [TRUE_MATCH] — PASS (Fallback Keyword Matcher)
+  Lost Item : Teal Hydro Flask 32oz Bottle (Teal, Hydro Flask)
+  Top Match : #103 Teal Hydro Flask 32oz Water Bottle — 100/100 (Strong Lead)
+  Check     : Expected Found #103 as Strong Lead (75+)
+  Reasoning : Strong overlap on water bottle attributes and descriptive clues.
+  For       : Matching category: Water Bottle, Color aligns (black, teal), Brand matches (Hydro Flask), Matching spec/size (32oz)
+  Against   : No major contradictions found; verify unique details
+
+Case 4 [TRUE_MATCH] — PASS (Fallback Keyword Matcher)
+  Lost Item : Blue iPhone 15 Clear Case (Blue, Apple)
+  Top Match : #104 Blue Apple iPhone 15 in Clear MagSafe Case — 100/100 (Strong Lead)
+  Check     : Expected Found #104 as Strong Lead (75+)
+  Reasoning : Strong overlap on electronics attributes and descriptive clues.
+  For       : Matching category: Electronics, Color aligns (blue, clear), Brand matches (Apple), Matching spec/size (15)
+  Against   : No major contradictions found; verify unique details
+
+Case 5 [TRUE_MATCH] — PASS (Fallback Keyword Matcher)
+  Lost Item : Silver Keyring with Bike Key & Fob (Silver, Schlage)
+  Top Match : #105 Silver Schlage Keyring with Bike Key & RFID Fob — 100/100 (Strong Lead)
+  Check     : Expected Found #105 as Strong Lead (75+)
+  Reasoning : Strong overlap on keys attributes and descriptive clues.
+  For       : Matching category: Keys, Color aligns (black, silver), Brand matches (Schlage), Shared descriptive clues: bike, brass, dorm, fob, key
+  Against   : No major contradictions found; verify unique details
+
+Case 6 [NEAR_MISS] — PASS (Fallback Keyword Matcher)
+  Lost Item : Black Herschel Classic Backpack (Black, Herschel)
+  Top Match : #201 Black JanSport Big Student Backpack — 28/100 (Cold Case)
+  Check     : Expected NO false Strong Lead (< 75) on near-miss
+  Reasoning : Key details or category conflict with the lost item report.
+  For       : Matching category: Backpack, Color aligns (black), Shared descriptive clues: backpack, canvas
+  Against   : Brand mismatch: Herschel vs Jansport, Different reported campus locations
+
+Case 7 [NEAR_MISS] — PASS (Fallback Keyword Matcher)
+  Lost Item : Teal Nalgene 32oz Plastic Bottle (Teal, Nalgene)
+  Top Match : #103 Teal Hydro Flask 32oz Water Bottle — 48/100 (Possible Lead)
+  Check     : Expected NO false Strong Lead (< 75) on near-miss
+  Reasoning : Category and general traits align, but brand or unique marks need confirmation.
+  For       : Matching category: Water Bottle, Color aligns (teal), Matching spec/size (32oz), Shared descriptive clues: 32oz, bottle, mouth, wide
+  Against   : Brand mismatch: Nalgene vs Hydro Flask, Different reported campus locations
+
+Case 8 [NEAR_MISS] — PASS (Fallback Keyword Matcher)
+  Lost Item : Blue Google Pixel 8 Smartphone (Blue, Google)
+  Top Match : #203 Blue Samsung Galaxy S24 in Clear Case — 33/100 (Cold Case)
+  Check     : Expected NO false Strong Lead (< 75) on near-miss
+  Reasoning : Key details or category conflict with the lost item report.
+  For       : Matching category: Electronics, Color aligns (blue), Shared descriptive clues: case, phone, smartphone
+  Against   : Brand mismatch: Google vs Samsung, Different reported campus locations
+
+============================================================
+Correct top match in 8 of 8 cases

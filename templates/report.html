@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if item_type == 'found' %}Report Found Item{% else %}Report Lost Item{% endif %} — Lost &amp; Found Detective
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .report-wrap {
+    max-width: 760px;
+    margin: 14px auto 0;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 18px;
+    gap: 4px;
+  }
+  .mode-tab {
+    padding: 8px 18px;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .mode-tab.active {
+    background: var(--amber);
+    color: #0b1120;
+  }
+  .mode-tab:hover { text-decoration: none; color: var(--text-main); }
+  .mode-tab.active:hover { color: #0b1120; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .full-width { grid-column: 1 / -1; }
+  .label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .label-row label { margin-bottom: 0; }
+  .field-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+  .secret-box {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px dashed var(--border-amber);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .submit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-wrap">
+  <div class="mode-switch" role="tablist" aria-label="Report type">
+    <a href="{{ url_for('report', type='lost') }}"
+       class="mode-tab {% if item_type == 'lost' %}active{% endif %}">
+      I Lost Something
+    </a>
+    <a href="{{ url_for('report', type='found') }}"
+       class="mode-tab {% if item_type == 'found' %}active{% endif %}">
+      I Found Something
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="case-id" style="margin-bottom: 6px;">
+      {% if item_type == 'found' %}New Evidence Intake{% else %}Open Missing Item Case{% endif %}
+    </div>
+    <h1 style="font-size: 1.55rem; margin-bottom: 6px;">
+      {% if item_type == 'found' %}Report a Found Item{% else %}Report a Lost Item{% endif %}
+    </h1>
+    <p style="color: var(--text-muted); font-size: 0.94rem;">
+      {% if item_type == 'found' %}
+        Log what you discovered on campus. Add an optional hidden detail so only the true owner can verify and claim it.
+      {% else %}
+        Share every clue you remember. Once submitted, our AI detective immediately scans open found items for leads.
+      {% endif %}
+    </p>
+
+    <form method="POST" action="{{ url_for('report', type=item_type) }}" enctype="multipart/form-data">
+      <input type="hidden" name="type" value="{{ item_type }}">
+
+      <div class="form-grid">
+        <div class="full-width">
+          <label for="item_name">Item Name *</label>
+          <input type="text" id="item_name" name="item_name" required
+                 placeholder="e.g., Black North Face Backpack, iPhone 15, Teal Hydro Flask"
+                 value="{{ form_data.get('item_name', '') }}">
+        </div>
+
+        <div>
+          <label for="category">Category *</label>
+          <select id="category" name="category" required>
+            {% for cat in categories %}
+              <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="color">Primary Color</label>
+          <input type="text" id="color" name="color" placeholder="e.g., Black, Teal, Brown"
+                 value="{{ form_data.get('color', '') }}">
+        </div>
+
+        <div>
+          <label for="brand">Brand / Make</label>
+          <input type="text" id="brand" name="brand" placeholder="e.g., The North Face, Apple, Fossil"
+                 value="{{ form_data.get('brand', '') }}">
+        </div>
+
+        <div>
+          <label for="date_reported">
+            {% if item_type == 'found' %}Date Found{% else %}Date Lost{% endif %}
+          </label>
+          <input type="date" id="date_reported" name="date_reported"
+                 value="{{ form_data.get('date_reported', today) }}">
+        </div>
+
+        <div class="full-width">
+          <label for="location">
+            {% if item_type == 'found' %}Location Found{% else %}Location Lost{% endif %}
+          </label>
+          <input type="text" id="location" name="location"
+                 placeholder="e.g., Science Hall Room 204, Main Library 3rd Floor, Rec Center"
+                 value="{{ form_data.get('location', '') }}">
+        </div>
+
+        <div class="full-width">
+          <div class="label-row">
+            <label for="description">Detailed Description &amp; Clues</label>
+            <div>
+              <button type="button"
+                      class="btn btn-outline btn-sm voice-rec-btn"
+                      onclick="detectiveListen('description', 'desc-listen-status', this)"
+                      title="Dictate description using your microphone">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                </svg>
+                Speak Description
+              </button>
+              <span id="desc-listen-status" class="listening-status">Listening...</span>
+            </div>
+          </div>
+          <textarea id="description" name="description"
+                    placeholder="Describe stickers, scratches, keychains, case style, size, or anything distinctive...">{{ form_data.get('description', '') }}</textarea>
+        </div>
+
+        <div class="full-width">
+          <label for="photo">Optional Photo (PNG, JPG, GIF, WEBP)</label>
+          <input type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/gif,image/webp">
+          <p class="field-hint">
+            If provided, our Vision AI automatically extracts type, color, brand, and visible marks to strengthen matching.
+          </p>
+        </div>
+
+        {% if item_type == 'found' %}
+          <div class="full-width">
+            <label for="kept_at">Where It Is Currently Kept *</label>
+            <input type="text" id="kept_at" name="kept_at" required
+                   placeholder="e.g., Campus Security Desk - Main Building, Library Circulation Desk"
+                   value="{{ form_data.get('kept_at', '') }}">
+          </div>
+
+          <div class="full-width secret-box">
+            <label for="hidden_detail" style="color: var(--amber-bright);">
+              Optional Hidden Detail (Owner Verification Lock)
+            </label>
+            <input type="text" id="hidden_detail" name="hidden_detail"
+                   placeholder="e.g., Robotics sticker inside the front zipper pocket, or initials M.K. under the base"
+                   value="{{ form_data.get('hidden_detail', '') }}">
+            <p class="field-hint">
+              Kept confidential! Never shown publicly. When someone tries to claim this item, the AI detective turns this into a verification question to confirm true ownership.
+            </p>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="submit-row">
+        <a href="{{ url_for('index') }}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-amber">
+          {% if item_type == 'found' %}Submit Found Evidence{% else %}Submit &amp; Find Matches{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

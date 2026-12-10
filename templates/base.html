@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Lost &amp; Found Detective{% endblock %}</title>
+  <style>
+    :root {
+      --bg-deep: #090e1a;
+      --bg-navy: #0f172a;
+      --bg-card: #162033;
+      --bg-card-alt: #1c2840;
+      --border: #2a3954;
+      --border-amber: rgba(245, 158, 11, 0.4);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --strong: #10b981;
+      --strong-soft: rgba(16, 185, 129, 0.15);
+      --possible: #f59e0b;
+      --possible-soft: rgba(245, 158, 11, 0.16);
+      --cold: #64748b;
+      --cold-soft: rgba(100, 116, 139, 0.2);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172542 0%, var(--bg-deep) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: var(--amber-bright); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      max-width: 1120px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid var(--border-amber);
+      display: grid;
+      place-items: center;
+      color: var(--amber-bright);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .nav-link {
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+      line-height: 1.2;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn:active { transform: translateY(0); }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #0b1120;
+    }
+    .btn-amber:hover { background: var(--amber-bright); }
+
+    .btn-outline {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      border-color: var(--amber);
+      color: var(--amber-bright);
+    }
+
+    .btn-emerald {
+      background: var(--strong);
+      color: #052e16;
+    }
+    .btn-emerald:hover { background: #34d399; }
+
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; }
+
+    /* Alerts & Flash Messages */
+    .flash-stack { margin: 18px auto 0; display: grid; gap: 10px; }
+    .alert {
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .alert-success { background: var(--strong-soft); border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0; }
+    .alert-error { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .alert-info { background: var(--info-soft); border-color: rgba(56, 189, 248, 0.4); color: #bae6fd; }
+    .alert-warning { background: var(--amber-soft); border-color: var(--border-amber); color: #fde68a; }
+
+    /* Cards & Case Files */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .case-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--amber-bright);
+      text-transform: uppercase;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .badge-open { background: var(--info-soft); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-matched { background: var(--amber-soft); color: var(--amber-bright); border: 1px solid var(--border-amber); }
+    .badge-claimed { background: var(--strong-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    .badge-strong { background: var(--strong-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-possible { background: var(--possible-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-cold { background: var(--cold-soft); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 13px;
+      background: var(--bg-navy);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+    textarea { resize: vertical; min-height: 96px; }
+
+    /* Voice Assistant Controls */
+    .voice-rec-btn.listening {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #fca5a5;
+      animation: pulse-mic 1.2s infinite;
+    }
+    @keyframes pulse-mic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    .listening-status {
+      font-size: 0.82rem;
+      color: #fca5a5;
+      font-weight: 600;
+      margin-left: 8px;
+      display: none;
+    }
+    .listening-status.active { display: inline-block; }
+
+    main { flex: 1; padding: 24px 0 56px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 20px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    @media (max-width: 640px) {
+      .nav-inner { padding: 12px 16px; }
+      .card { padding: 16px; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <span>Lost &amp; Found Detective</span>
+      </a>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}" class="nav-link">Dashboard</a>
+        <a href="{{ url_for('report', type='lost') }}" class="nav-link">Report Lost</a>
+        <a href="{{ url_for('report', type='found') }}" class="btn btn-amber btn-sm">+ Report Found</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category if category in ['success', 'error', 'info', 'warning'] else 'info' }}">
+                <span>{{ message }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer>
+    Campus Lost &amp; Found Detective &bull; Helping students and staff reunite with lost belongings
+  </footer>
+
+  <!-- Browser-only Web Speech API Assistant (no external APIs) -->
+  <script>
+    (function () {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const hasSpeechRec = Boolean(SpeechRecognition);
+      const hasSpeechSynth = "speechSynthesis" in window;
+
+      // Hide unsupported voice controls gracefully without affecting core features
+      if (!hasSpeechRec) {
+        document.querySelectorAll(".voice-rec-btn").forEach((el) => {
+          el.style.display = "none";
+        });
+      }
+      if (!hasSpeechSynth) {
+        document.querySelectorAll(".voice-read-btn").forEach((el) => {
+          el.style.display = "none";
+        });
+      }
+
+      let activeRecognition = null;
+
+      window.detectiveSpeak = function (text, btn) {
+        if (!hasSpeechSynth || !text) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.rate = 1.0;
+
+        if (btn) {
+          const originalLabel = btn.dataset.originalLabel || btn.textContent;
+          btn.dataset.originalLabel = originalLabel;
+          btn.textContent = "Speaking...";
+          utterance.onend = () => { btn.textContent = originalLabel; };
+          utterance.onerror = () => { btn.textContent = originalLabel; };
+        }
+        window.speechSynthesis.speak(utterance);
+      };
+
+      window.detectiveListen = function (targetId, statusId, btn) {
+        if (!hasSpeechRec) return;
+        const target = document.getElementById(targetId);
+        const statusEl = statusId ? document.getElementById(statusId) : null;
+        if (!target) return;
+
+        if (activeRecognition) {
+          try { activeRecognition.stop(); } catch (e) {}
+          activeRecognition = null;
+          return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        activeRecognition = recognition;
+
+        if (btn) btn.classList.add("listening");
+        if (statusEl) statusEl.classList.add("active");
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript.trim();
+          if (transcript) {
+            target.value = target.value ? `${target.value.trim()} ${transcript}` : transcript;
+            target.focus();
+          }
+        };
+
+        const cleanup = () => {
+          activeRecognition = null;
+          if (btn) btn.classList.remove("listening");
+          if (statusEl) statusEl.classList.remove("active");
+        };
+
+        recognition.onerror = cleanup;
+        recognition.onend = cleanup;
+
+        try {
+          recognition.start();
+        } catch (err) {
+          cleanup();
+        }
+      };
+
+      // Read follow-up or verification questions aloud when auto-speak elements appear
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!hasSpeechSynth) return;
+        const autoElements = Array.from(document.querySelectorAll("[data-auto-speak='true']"));
+        if (autoElements.length > 0) {
+          const combined = autoElements
+            .map((el) => el.dataset.speakText || el.textContent.trim())
+            .filter(Boolean)
+            .join(". ");
+          if (combined) {
+            try {
+              window.detectiveSpeak(combined);
+            } catch (e) {
+              // Ignore browser autoplay block; explicit Read Aloud buttons remain available
+            }
+          }
+        }
+      });
+    })();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

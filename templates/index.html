@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% block title %}Lost &amp; Found Detective — Campus Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+  .hero {
+    margin-top: 10px;
+    padding: 36px 28px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(22, 32, 51, 0.96), rgba(15, 23, 42, 0.98));
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.14), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    border: 1px solid var(--border-amber);
+    color: var(--amber-bright);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    line-height: 1.18;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    color: var(--text-muted);
+    max-width: 660px;
+    font-size: 1.02rem;
+    margin-bottom: 24px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .hero-btn-lg {
+    padding: 15px 26px;
+    font-size: 1.05rem;
+    border-radius: 11px;
+    min-width: 220px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 22px 0 28px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-value { font-size: 1.6rem; font-weight: 800; color: var(--amber-bright); }
+  .stat-label { font-size: 0.84rem; color: var(--text-muted); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pill-btn.active {
+    background: var(--amber-soft);
+    color: var(--amber-bright);
+    border-color: var(--border-amber);
+  }
+
+  .board-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 { font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+  .item-stack { display: grid; gap: 14px; }
+
+  .case-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--amber);
+    border-radius: 12px;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+    transition: border-color 0.15s;
+  }
+  .case-card.found-card { border-left-color: #38bdf8; }
+  .case-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .case-title { font-size: 1.03rem; font-weight: 700; color: var(--text-main); }
+  .meta-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+  }
+  .case-desc { font-size: 0.9rem; color: #cbd5e1; }
+  .case-thumb {
+    width: 100%;
+    max-height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .case-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  .lock-tag {
+    font-size: 0.78rem;
+    color: var(--amber-bright);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  @media (max-width: 860px) {
+    .board-columns { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    .hero-btn-lg { width: 100%; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-badge">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+      <circle cx="11" cy="11" r="7"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    Campus Investigation Desk
+  </div>
+  <h1>Lost &amp; Found Detective</h1>
+  <p>
+    Helping students and staff across campus reunite with lost belongings using AI visual clues,
+    detective-style match reasoning, and hidden-detail ownership verification.
+  </p>
+  <div class="hero-actions">
+    <a href="{{ url_for('report', type='lost') }}" class="btn btn-amber hero-btn-lg">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      I Lost Something
+    </a>
+    <a href="{{ url_for('report', type='found') }}" class="btn btn-outline hero-btn-lg">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      I Found Something
+    </a>
+  </div>
+</section>
+
+<section class="stats-row" aria-label="Campus summary">
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.lost_open }}</span>
+    <span class="stat-label">Active Lost Reports</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.found_open }}</span>
+    <span class="stat-label">Open Found Evidence</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-value">{{ stats.claimed_total }}</span>
+    <span class="stat-label">Verified Reunions</span>
+  </div>
+</section>
+
+<div class="toolbar">
+  <h2 style="font-size: 1.25rem;">Campus Evidence &amp; Case Board</h2>
+  <div class="filter-pills" role="group" aria-label="Filter items by status">
+    <button type="button" class="pill-btn active" onclick="filterBoard('all', this)">All</button>
+    <button type="button" class="pill-btn" onclick="filterBoard('Open', this)">Open</button>
+    <button type="button" class="pill-btn" onclick="filterBoard('Matched', this)">Matched</button>
+    <button type="button" class="pill-btn" onclick="filterBoard('Claimed', this)">Claimed</button>
+  </div>
+</div>
+
+<div class="board-columns">
+  <!-- Lost Items Column -->
+  <section aria-label="Lost items">
+    <div class="section-head">
+      <h2>Lost Reports <span style="color: var(--text-dim); font-size: 0.9rem;">({{ lost_items|length }})</span></h2>
+      <a href="{{ url_for('report', type='lost') }}" class="btn btn-outline btn-sm">+ Report Lost</a>
+    </div>
+    <div class="item-stack">
+      {% for item in lost_items %}
+        <article class="case-card board-item" data-status="{{ item.status }}">
+          <div class="case-top">
+            <div>
+              <div class="case-id">Case #L-{{ "%03d"|format(item.id) }} &bull; {{ item.category }}</div>
+              <div class="case-title">{{ item.item_name }}</div>
+            </div>
+            <span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span>
+          </div>
+          {% if item.photo_filename %}
+            <img src="{{ url_for('uploaded_file', filename=item.photo_filename) }}" alt="{{ item.item_name }}" class="case-thumb">
+          {% endif %}
+          <div class="meta-line">
+            {% if item.color %}<span>Color: <strong>{{ item.color }}</strong></span>{% endif %}
+            {% if item.brand %}<span>Brand: <strong>{{ item.brand }}</strong></span>{% endif %}
+            {% if item.location %}<span>Lost at: <strong>{{ item.location }}</strong></span>{% endif %}
+            {% if item.date_reported %}<span>Date: {{ item.date_reported }}</span>{% endif %}
+          </div>
+          {% if item.description %}
+            <p class="case-desc">{{ item.description }}</p>
+          {% endif %}
+          <div class="case-footer">
+            <span style="font-size: 0.8rem; color: var(--text-dim);">
+              {% if item.photo_analysis %}Vision note attached{% else %}Text clues{% endif %}
+            </span>
+            <a href="{{ url_for('results', lost_id=item.id) }}" class="btn btn-amber btn-sm">
+              Find Matches
+            </a>
+          </div>
+        </article>
+      {% else %}
+        <div class="card"><p style="color: var(--text-muted);">No lost items reported yet.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Found Items Column -->
+  <section aria-label="Found items">
+    <div class="section-head">
+      <h2>Found Evidence <span style="color: var(--text-dim); font-size: 0.9rem;">({{ found_items|length }})</span></h2>
+      <a href="{{ url_for('report', type='found') }}" class="btn btn-outline btn-sm">+ Report Found</a>
+    </div>
+    <div class="item-stack">
+      {% for item in found_items %}
+        <article class="case-card found-card board-item" data-status="{{ item.status }}">
+          <div class="case-top">
+            <div>
+              <div class="case-id">Evidence #F-{{ "%03d"|format(item.id) }} &bull; {{ item.category }}</div>
+              <div class="case-title">{{ item.item_name }}</div>
+            </div>
+            <span class="badge badge-{{ item.status|lower }}">{{ item.status }}</span>
+          </div>
+          {% if item.photo_filename %}
+            <img src="{{ url_for('uploaded_file', filename=item.photo_filename) }}" alt="{{ item.item_name }}" class="case-thumb">
+          {% endif %}
+          <div class="meta-line">
+            {% if item.color %}<span>Color: <strong>{{ item.color }}</strong></span>{% endif %}
+            {% if item.brand %}<span>Brand: <strong>{{ item.brand }}</strong></span>{% endif %}
+            {% if item.location %}<span>Found at: <strong>{{ item.location }}</strong></span>{% endif %}
+            {% if item.date_reported %}<span>Date: {{ item.date_reported }}</span>{% endif %}
+          </div>
+          {% if item.description %}
+            <p class="case-desc">{{ item.description }}</p>
+          {% endif %}
+          <div class="case-footer">
+            {% if item.kept_at %}
+              <span style="font-size: 0.82rem; color: #7dd3fc;">Kept at: <strong>{{ item.kept_at }}</strong></span>
+            {% else %}
+              <span style="font-size: 0.82rem; color: var(--text-dim);">Campus Found Desk</span>
+            {% endif %}
+            {% if item.hidden_detail %}
+              <span class="lock-tag" title="Protected by a secret owner-only question">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                Hidden detail lock
+              </span>
+            {% endif %}
+          </div>
+        </article>
+      {% else %}
+        <div class="card"><p style="color: var(--text-muted);">No found items logged yet.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function filterBoard(status, btn) {
+    document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".board-item").forEach((card) => {
+      const cardStatus = card.getAttribute("data-status");
+      card.style.display = (status === "all" || cardStatus === status) ? "grid" : "none";
+    });
+  }
+</script>
+{% endblock %}
