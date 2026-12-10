@@ -30,8 +30,8 @@ from werkzeug.utils import secure_filename
 load_dotenv()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "lost_found.db")
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
+DB_PATH = "/tmp/lost_found.db"
+UPLOAD_FOLDER = "/tmp/uploads"
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 
 # Gemini Vision-capable API configuration (set GEMINI_API_KEY in Replit Secrets)
